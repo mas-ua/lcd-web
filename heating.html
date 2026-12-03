@@ -21,50 +21,53 @@
 </head>
 <body>
 <div class="card">
-  <svg viewBox="0 0 740 440">
+  <svg viewBox="0 0 740 460">
     <!-- ================= 1. КОТЁЛ (ПЕРВИЧНЫЙ КОНТУР) ================= -->
     <text x="115" y="42" class="title">Котёл</text>
-    <rect x="55" y="55" width="120" height="330" rx="18" class="box"/>
+    <rect x="55" y="55" width="120" height="350" rx="18" class="box"/>
     
     <!-- Температура подачи котла -->
     <rect x="75" y="75" width="80" height="34" rx="10" class="pill-hot"/>
     <text x="115" y="92" class="t-val" id="t-boiler-out">37 °C</text>
 
     <!-- Насос котлового контура -->
-    <g transform="translate(115, 220)">
+    <g transform="translate(115, 230)">
       <circle r="15" fill="#1c1e24" stroke="#94a3b8" stroke-width="2.2"/>
       <polygon points="0,-10 -8,6 8,6" fill="#e2e8f0"/>
       <text x="0" y="28" class="sub">Насос 1</text>
     </g>
 
     <!-- Температура обратки котла -->
-    <rect x="75" y="330" width="80" height="34" rx="10" class="pill-cold"/>
-    <text x="115" y="347" class="t-val" id="t-boiler-in">30.8 °C</text>
+    <rect x="75" y="355" width="80" height="34" rx="10" class="pill-cold"/>
+    <text x="115" y="372" class="t-val" id="t-boiler-in">30.8 °C</text>
 
 
-    <!-- ================= ПЕРВИЧНОЕ КОЛЬЦО ================= -->
-    <path d="M 175 92 L 235 92" class="flow" stroke="#ef4444"/>
-    <path d="M 235 92 L 235 347" class="flow" stroke="#f97316"/>
-    <path d="M 235 347 L 175 347" class="flow" stroke="#3b82f6"/>
+    <!-- ================= ПЕРВИЧНОЕ КОЛЬЦО (С ЗАКРУГЛЕНИЯМИ И УДЛИНЁННЫМ НИЗОМ) ================= -->
+    <!-- Верхний выход из котла с плавным поворотом вниз -->
+    <path d="M 175 92 L 221 92 Q 235 92 235 106" class="flow" stroke="#ef4444"/>
+    <!-- Длинный вертикальный участок первичного кольца -->
+    <path d="M 235 106 L 235 358" class="flow" stroke="#f97316"/>
+    <!-- Плавный поворот внизу и вход в обратку котла -->
+    <path d="M 235 358 Q 235 372 221 372 L 175 372" class="flow" stroke="#3b82f6"/>
     <text x="235" y="75" class="sub">1-й контур</text>
 
 
     <!-- ================= 2. ВТОРИЧНОЕ КОЛЬЦО: РАДИАТОРЫ ================= -->
-    <path d="M 235 112 L 485 112" class="flow" stroke="#ef4444"/>
-    <g transform="translate(360, 112)">
+    <path d="M 235 120 L 485 120" class="flow" stroke="#ef4444"/>
+    <g transform="translate(360, 120)">
       <circle r="13" fill="#1c1e24" stroke="#ef4444" stroke-width="2"/>
       <polygon points="9,0 -5,-7 -5,7" fill="#ef4444"/>
       <text x="0" y="-20" class="sub">Насос РО</text>
     </g>
-    <path d="M 485 172 L 235 172" class="flow" stroke="#3b82f6"/>
+    <path d="M 485 180 L 235 180" class="flow" stroke="#3b82f6"/>
 
     <!-- Блок Радиаторы -->
-    <text x="565" y="65" class="title">Радиаторы</text>
-    <rect x="485" y="78" width="160" height="122" rx="18" class="box"/>
-    <rect x="515" y="95" width="100" height="34" rx="10" class="pill-hot"/>
-    <text x="565" y="112" class="t-val" id="t-rad-in">34.6 °C</text>
-    <rect x="515" y="155" width="100" height="34" rx="10" class="pill-ret"/>
-    <text x="565" y="172" class="t-val" id="t-rad-out">33.8 °C</text>
+    <text x="565" y="73" class="title">Радиаторы</text>
+    <rect x="485" y="86" width="160" height="122" rx="18" class="box"/>
+    <rect x="515" y="103" width="100" height="34" rx="10" class="pill-hot"/>
+    <text x="565" y="120" class="t-val" id="t-rad-in">34.6 °C</text>
+    <rect x="515" y="163" width="100" height="34" rx="10" class="pill-ret"/>
+    <text x="565" y="180" class="t-val" id="t-rad-out">33.8 °C</text>
 
 
     <!-- ================= 3. ВТОРИЧНОЕ КОЛЬЦО: ТЁПЛЫЙ ПОЛ + СМЕСИТЕЛЬ ================= -->
