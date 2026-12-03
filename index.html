@@ -3,300 +3,275 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Мониторинг инвертора Deye</title>
+  <title>Deye Inverter UI</title>
   <style>
-    :root {
-      --bg-color: #f4f6f9;
-      --card-bg: #ffffff;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --green: #2e8b57;
-      --orange: #d97706;
-      --red: #dc2626;
-      --border: #1e293b;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     }
 
     body {
-      background-color: var(--bg-color);
+      background-color: #eef2f6;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      padding: 16px;
     }
 
-    .dashboard {
-      background: var(--card-bg);
-      border: 4px solid var(--border);
-      border-radius: 28px;
+    .screen {
+      background: #ffffff;
+      border: 4px solid #1a1a1a;
+      border-radius: 26px;
       width: 100%;
-      max-width: 720px;
-      padding: 24px 32px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      max-width: 760px;
+      padding: 18px 28px 28px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
     }
 
     /* Верхняя панель */
-    .header {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 30px;
-      font-weight: 700;
-      font-size: 1.1rem;
-      color: var(--text-main);
+      margin-bottom: 12px;
+      color: #1a1a1a;
     }
 
-    .logo-badge {
-      width: 40px;
-      height: 40px;
-      border: 2.5px solid var(--text-main);
+    .badge-t {
+      width: 44px;
+      height: 44px;
+      border: 2.5px solid #1a1a1a;
       border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 1.2rem;
+      position: relative;
+      font-size: 22px;
+      font-weight: 600;
     }
 
-    .settings-btn {
+    .badge-t::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1.5px solid #1a1a1a;
+      border-radius: 50%;
+    }
+
+    .datetime {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .weekday {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .gear-btn {
       background: none;
       border: none;
-      font-size: 1.8rem;
       cursor: pointer;
-      color: var(--text-main);
-      transition: transform 0.2s;
-    }
-    .settings-btn:hover { transform: rotate(45deg); }
-
-    /* Сетка показателей */
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      grid-template-rows: auto auto;
-      gap: 24px 16px;
-      align-items: center;
-      position: relative;
-    }
-
-    /* Карточка узла (Шкала + Иконка + Цифры) */
-    .node {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      position: relative;
-    }
-
-    .gauge-wrapper {
-      position: relative;
-      width: 160px;
-      height: 110px;
-      display: flex;
       justify-content: center;
-      align-items: flex-end;
+      padding: 2px;
     }
 
-    .gauge-svg {
-      position: absolute;
-      top: 0;
-      left: 0;
+    /* Основной холст схемы */
+    .schema-svg {
       width: 100%;
-      height: 100%;
+      height: auto;
+      display: block;
     }
 
-    .icon-box {
-      font-size: 2.4rem;
-      margin-bottom: 8px;
-      z-index: 2;
+    .val-green {
+      fill: #328a56;
+      font-weight: 700;
+      font-size: 24px;
+      text-anchor: middle;
     }
 
-    .battery-pct {
-      position: absolute;
-      top: 28px;
-      font-weight: 800;
-      font-size: 1.1rem;
-      color: var(--green);
+    .val-unit {
+      fill: #1a1a1a;
+      font-weight: 700;
+      font-size: 13px;
+      text-anchor: middle;
     }
 
-    .scale-labels {
-      width: 150px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
+    .scale-num {
+      fill: #333333;
       font-weight: 600;
-      color: var(--text-muted);
-      margin-top: -4px;
+      font-size: 16px;
+      text-anchor: middle;
     }
 
-    .value {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--green);
-      margin-top: -14px;
-    }
-
-    .unit {
-      font-size: 0.75rem;
+    .soc-text {
+      fill: #328a56;
       font-weight: 700;
-      color: var(--text-main);
-      letter-spacing: 0.5px;
+      font-size: 21px;
+      text-anchor: middle;
     }
 
-    /* Центральный статус ON */
-    .center-hub {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 0 12px;
-    }
-
-    .status-circle {
-      width: 96px;
-      height: 96px;
-      border: 4px solid var(--green);
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--green);
-      background: #fff;
-      box-shadow: 0 0 0 8px rgba(46, 139, 87, 0.08);
-    }
-
-    /* Анимация потоков (линии) */
-    .flow-line {
-      font-size: 0.85rem;
-      color: var(--green);
+    .status-text {
+      fill: #328a56;
       font-weight: 700;
-      margin-top: 4px;
-    }
-
-    @media (max-width: 600px) {
-      .grid {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-      }
-      .center-hub {
-        grid-column: 1;
-        grid-row: 3;
-        margin: 10px 0;
-      }
+      font-size: 32px;
+      text-anchor: middle;
+      dominant-baseline: central;
     }
   </style>
 </head>
 <body>
 
-<div class="dashboard">
+<div class="screen">
   <!-- Шапка -->
-  <div class="header">
-    <div class="logo-badge">T</div>
-    <div id="clock">11/23/2026 19:09:27</div>
-    <div>Пн</div>
-    <button class="settings-btn" title="Настройки">⚙</button>
+  <div class="top-bar">
+    <div class="badge-t">T</div>
+    <div class="datetime" id="dt-display">11/23/2026 19:09:27</div>
+    <div class="weekday" id="day-display">Пн</div>
+    <button class="gear-btn" title="Настройки">
+      <!-- Векторная шестеренка 8 зубцов как в оригинале -->
+      <svg width="46" height="46" viewBox="0 0 64 64" fill="#1a1a1a">
+        <path d="M27.5 4h9l1.4 7.2c1.8.6 3.5 1.4 5 2.4l6.8-3.2 6.4 6.4-3.2 6.8c1 1.5 1.8 3.2 2.4 5L62.5 30v9l-7.2 1.4c-.6 1.8-1.4 3.5-2.4 5l3.2 6.8-6.4 6.4-6.8-3.2c-1.5 1-3.2 1.8-5 2.4L36.5 65h-9l-1.4-7.2c-1.8-.6-3.5-1.4-5-2.4l-6.8 3.2-6.4-6.4 3.2-6.8c-1-1.5-1.8-3.2-2.4-5L1.5 39v-9l7.2-1.4c.6-1.8 1.4-3.5 2.4-5l-3.2-6.8 6.4-6.4 6.8 3.2c1.5-1 3.2-1.8 5-2.4L27.5 4zm4.5 21a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z" transform="scale(0.92) translate(2.8, 1)"/>
+      </svg>
+    </button>
   </div>
 
-  <!-- Основная схема -->
-  <div class="grid">
-    
-    <!-- 1. Солнечные панели -->
-    <div class="node">
-      <div class="gauge-wrapper">
-        <svg class="gauge-svg" viewBox="0 0 160 110">
-          <path d="M 20 95 A 60 60 0 1 1 140 95" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
-        </svg>
-        <div class="icon-box">☀️</div>
-      </div>
-      <div class="scale-labels"><span>0</span><span>8.0</span></div>
-      <div class="value" id="pv-val">0.00</div>
-      <div class="unit">KW • СОЛНЦЕ</div>
-    </div>
+  <!-- Единая векторная схема потоков и шкал -->
+  <svg class="schema-svg" viewBox="0 0 700 410">
+    <defs>
+      <!-- Градиент дуги сети (зеленый -> желто-оранжевый -> красный) -->
+      <linearGradient id="grad-grid" x1="0%" y1="50%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#38b04a"/>
+        <stop offset="55%" stop-color="#a89f32"/>
+        <stop offset="80%" stop-color="#c95b2b"/>
+        <stop offset="100%" stop-color="#c92a2a"/>
+      </linearGradient>
 
-    <!-- Центр: Статус -->
-    <div class="center-hub">
-      <div class="status-circle" id="system-status">ON</div>
-    </div>
+      <!-- Градиент дуги АКБ и Дома (зеленый -> оливково-оранжевый) -->
+      <linearGradient id="grad-bat" x1="0%" y1="80%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38b04a"/>
+        <stop offset="65%" stop-color="#76a338"/>
+        <stop offset="100%" stop-color="#b87e28"/>
+      </linearGradient>
 
-    <!-- 2. Городская сеть -->
-    <div class="node">
-      <div class="gauge-wrapper">
-        <svg class="gauge-svg" viewBox="0 0 160 110">
-          <defs>
-            <linearGradient id="gridGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#22c55e"/>
-              <stop offset="65%" stop-color="#eab308"/>
-              <stop offset="100%" stop-color="#dc2626"/>
-            </linearGradient>
-          </defs>
-          <path d="M 20 95 A 60 60 0 1 1 140 95" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
-          <!-- Заполнение ~96% (7.72 из 8.0) -->
-          <path d="M 20 95 A 60 60 0 1 1 138 86" fill="none" stroke="url(#gridGrad)" stroke-width="14" stroke-linecap="round"/>
-        </svg>
-        <div class="icon-box">🗼</div>
-      </div>
-      <div class="scale-labels"><span>0</span><span>8.0</span></div>
-      <div class="value" id="grid-val">7.72</div>
-      <div class="unit">KW • СЕТЬ (ВХОД)</div>
-    </div>
+      <!-- Стрелки для потоков -->
+      <marker id="arrow-left" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 10 1 L 2 5 L 10 9 z" fill="#328a56"/>
+      </marker>
+    </defs>
 
-    <!-- 3. Аккумулятор -->
-    <div class="node">
-      <div class="gauge-wrapper">
-        <svg class="gauge-svg" viewBox="0 0 160 110">
-          <path d="M 20 95 A 60 60 0 1 1 140 95" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
-          <!-- Заполнение ~64% (5.13 из 8.0) -->
-          <path d="M 20 95 A 60 60 0 0 1 108 38" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round"/>
-        </svg>
-        <div class="battery-pct" id="bat-soc">51%</div>
-        <div class="icon-box">🔋</div>
-      </div>
-      <div class="scale-labels"><span>0</span><span>8.0</span></div>
-      <div class="value" id="bat-val">-5.13</div>
-      <div class="unit">KW • АКБ (ЗАРЯД)</div>
-    </div>
+    <!-- ================= СОЕДИНИТЕЛЬНЫЕ ЛИНИИ И СТРЕЛКИ ================= -->
+    <!-- От Солнца к центру (неактивна, серая пунктирная) -->
+    <polyline points="205,72 262,72 262,175 288,175" fill="none" stroke="#999999" stroke-width="1.6" stroke-dasharray="2.5,2.5"/>
 
-    <!-- 4. Нагрузка дома -->
-    <div class="node">
-      <div class="gauge-wrapper">
-        <svg class="gauge-svg" viewBox="0 0 160 110">
-          <defs>
-            <linearGradient id="loadGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#22c55e"/>
-              <stop offset="100%" stop-color="#d97706"/>
-            </linearGradient>
-          </defs>
-          <path d="M 20 95 A 60 60 0 1 1 140 95" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
-          <!-- Заполнение ~67% (5.37 из 8.0) -->
-          <path d="M 20 95 A 60 60 0 0 1 112 42" fill="none" stroke="url(#loadGrad)" stroke-width="14" stroke-linecap="round"/>
-        </svg>
-        <div class="icon-box">🏠</div>
-      </div>
-      <div class="scale-labels"><span>0</span><span>8.0</span></div>
-      <div class="value" id="load-val">-5.37</div>
-      <div class="unit">KW • ДОМ</div>
-    </div>
+    <!-- От Сети к центру (зеленая точка + пунктир + стрелка влево) -->
+    <circle cx="495" cy="72" r="4" fill="#328a56"/>
+    <polyline points="495,72 438,72 438,175 415,175" fill="none" stroke="#666666" stroke-width="1.6" stroke-dasharray="2.5,2.5"/>
+    <polygon points="410,175 419,170 419,180" fill="#328a56"/>
 
-  </div>
-</div>
+    <!-- От Центра к АКБ (зеленая точка + пунктир + стрелка влево) -->
+    <circle cx="288" cy="212" r="4" fill="#328a56"/>
+    <polyline points="288,212 262,212 262,315 213,315" fill="none" stroke="#666666" stroke-width="1.6" stroke-dasharray="2.5,2.5"/>
+    <polygon points="207,315 216,310 216,320" fill="#328a56"/>
 
-<script>
-  // Пример функции для обновления данных в реальном времени через API/WebSocket
-  function updateTelemetry(data) {
-    document.getElementById('pv-val').textContent = data.pv.toFixed(2);
-    document.getElementById('grid-val').textContent = data.grid.toFixed(2);
-    document.getElementById('bat-soc').textContent = data.soc + '%';
-    document.getElementById('bat-val').textContent = data.bat.toFixed(2);
-    document.getElementById('load-val').textContent = data.load.toFixed(2);
-  }
-</script>
+    <!-- От Дома к Центру (зеленая точка + пунктир + стрелка влево) -->
+    <circle cx="495" cy="315" r="4" fill="#328a56"/>
+    <polyline points="495,315 438,315 438,212 415,212" fill="none" stroke="#666666" stroke-width="1.6" stroke-dasharray="2.5,2.5"/>
+    <polygon points="410,212 419,207 419,217" fill="#328a56"/>
 
-</body>
-</html>
+
+    <!-- ================= ЦЕНТР: СТАТУС ON ================= -->
+    <circle cx="350" cy="193" r="64" fill="#ffffff" stroke="#e2ece6" stroke-width="6"/>
+    <circle cx="350" cy="193" r="61" fill="none" stroke="#328a56" stroke-width="3"/>
+    <text x="350" y="193" class="status-text" id="status-val">ON</text>
+
+
+    <!-- ================= 1. ВЕРХ-ЛЕВО: СОЛНЕЧНЫЕ ПАНЕЛИ ================= -->
+    <g transform="translate(120, 95)">
+      <!-- Черная дуга (0 кВт) -->
+      <path d="M -68 25 A 74 74 0 1 1 68 25" fill="none" stroke="#1a1a1a" stroke-width="15" stroke-linecap="round"/>
+      
+      <!-- Иконка Солнца + Панели -->
+      <g transform="translate(-38, -42)">
+        <!-- Солнце -->
+        <circle cx="20" cy="20" r="9" fill="#1a1a1a"/>
+        <g stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round">
+          <line x1="20" y1="3" x2="20" y2="7"/>
+          <line x1="20" y1="33" x2="20" y2="37"/>
+          <line x1="3" y1="20" x2="7" y2="20"/>
+          <line x1="33" y1="20" x2="37" y2="20"/>
+          <line x1="8" y1="8" x2="11" y2="11"/>
+          <line x1="29" y1="29" x2="32" y2="32"/>
+          <line x1="32" y1="8" x2="29" y2="11"/>
+          <line x1="11" y1="29" x2="8" y2="32"/>
+        </g>
+        <!-- Панель (трапеция с сеткой) -->
+        <polygon points="24,18 68,18 76,46 16,46" fill="#1a1a1a"/>
+        <line x1="38" y1="18" x2="35" y2="46" stroke="#ffffff" stroke-width="1.8"/>
+        <line x1="54" y1="18" x2="57" y2="46" stroke="#ffffff" stroke-width="1.8"/>
+        <line x1="21" y1="27" x2="71" y2="27" stroke="#ffffff" stroke-width="1.8"/>
+        <line x1="18" y1="36" x2="74" y2="36" stroke="#ffffff" stroke-width="1.8"/>
+        <!-- Подставка -->
+        <rect x="43" y="46" width="6" height="6" fill="#1a1a1a"/>
+        <rect x="33" y="51" width="26" height="3" fill="#1a1a1a"/>
+      </g>
+
+      <text x="-68" y="52" class="scale-num">0</text>
+      <text x="68" y="52" class="scale-num">8.0</text>
+      <text x="0" y="52" class="val-green" id="pv-val">0.00</text>
+      <text x="0" y="70" class="val-unit">KW</text>
+    </g>
+
+
+    <!-- ================= 2. ВЕРХ-ПРАВО: ГОРОДСКАЯ СЕТЬ ================= -->
+    <g transform="translate(580, 95)">
+      <!-- Фон дуги -->
+      <path d="M -68 25 A 74 74 0 1 1 68 25" fill="none" stroke="#1a1a1a" stroke-width="15" stroke-linecap="round"/>
+      <!-- Цветная дуга (7.72 из 8.0 - почти полная) -->
+      <path d="M -68 25 A 74 74 0 1 1 69 20" fill="none" stroke="url(#grad-grid)" stroke-width="15" stroke-linecap="round"/>
+
+      <!-- Иконка Опоры ЛЭП -->
+      <g transform="translate(0, -40)" stroke="#1a1a1a" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <!-- Верхний шпиль -->
+        <line x1="0" y1="0" x2="-7" y2="12"/>
+        <line x1="0" y1="0" x2="7" y2="12"/>
+        <!-- Верхняя траверса -->
+        <line x1="-22" y1="12" x2="22" y2="12"/>
+        <line x1="-22" y1="12" x2="-8" y2="20"/>
+        <line x1="22" y1="12" x2="8" y2="20"/>
+        <line x1="-22" y1="12" x2="-22" y2="16"/>
+        <line x1="22" y1="12" x2="22" y2="16"/>
+        <!-- Нижняя траверса -->
+        <line x1="-26" y1="26" x2="26" y2="26"/>
+        <line x1="-26" y1="26" x2="-10" y2="34"/>
+        <line x1="26" y1="26" x2="10" y2="34"/>
+        <line x1="-26" y1="26" x2="-26" y2="30"/>
+        <line x1="26" y1="26" x2="26" y2="30"/>
+        <!-- Опора / ноги -->
+        <line x1="-7" y1="12" x2="-18" y2="54"/>
+        <line x1="7" y1="12" x2="18" y2="54"/>
+        <!-- Раскосы -->
+        <line x1="-8" y1="20" x2="11" y2="36"/>
+        <line x1="8" y1="20" x2="-11" y2="36"/>
+        <line x1="-11" y1="36" x2="16" y2="52"/>
+        <line x1="11" y1="36" x2="-16" y2="52"/>
+        <line x1="-22" y1="54" x2="22" y2="54"/>
+      </g>
+
+      <text x="-68" y="52" class="scale-num">0</text>
+      <text x="68" y="52" class="scale-num">8.0</text>
+      <text x="0" y="52" class="val-green" id="grid-val">7.72</text>
+      <text x="0" y="70" class="val-unit">KW</text>
+    </g>
+
+
+    <!-- ================= 3. НИЗ-ЛЕВО: АККУМУЛЯТОР ================= -->
+    <g transform="translate(120, 315)">
+      <!-- Черная база дуги -->
+      <path d="M -68 25 A 74 74 0 1 1 68 25" fill="none" stroke="#1a1a1a" stroke-width="15" stroke-linecap="round"/>
