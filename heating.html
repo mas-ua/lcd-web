@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Котельная UI</title>
+  <style>
+    body { margin: 0; background: #eef2f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: Arial, sans-serif; }
+    .screen { background: #fff; border: 4px solid #1a1a1a; border-radius: 26px; width: 760px; padding: 18px 26px; box-shadow: 0 10px 25px rgba(0,0,0,.08); }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 22px; font-weight: 700; color: #1a1a1a; }
+    .badge { width: 42px; height: 42px; border: 2.5px solid #1a1a1a; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px #1a1a1a; }
+    svg { width: 100%; height: auto; display: block; }
+    .val { fill: #328a56; font-weight: 700; font-size: 23px; text-anchor: middle; }
+    .unit { fill: #1a1a1a; font-weight: 700; font-size: 12px; text-anchor: middle; }
+    .num { fill: #333; font-weight: 600; font-size: 15px; text-anchor: middle; }
+    .sub { fill: #555; font-weight: 700; font-size: 11px; text-anchor: middle; }
+  </style>
+</head>
+<body>
+<div class="screen">
+  <div class="top">
+    <div class="badge">К</div>
+    <div>12/03/2026 20:30:00</div>
+    <div>Чт</div>
+    <svg style="width:44px;height:44px" viewBox="0 0 64 64" fill="#1a1a1a">
+      <path d="M27.5 4h9l1.4 7.2c1.8.6 3.5 1.4 5 2.4l6.8-3.2 6.4 6.4-3.2 6.8c1 1.5 1.8 3.2 2.4 5L62.5 30v9l-7.2 1.4c-.6 1.8-1.4 3.5-2.4 5l3.2 6.8-6.4 6.4-6.8-3.2c-1.5 1-3.2 1.8-5 2.4L36.5 65h-9l-1.4-7.2c-1.8-.6-3.5-1.4-5-2.4l-6.8 3.2-6.4-6.4 3.2-6.8c-1-1.5-1.8-3.2-2.4-5L1.5 39v-9l7.2-1.4c.6-1.8 1.4-3.5 2.4-5l-3.2-6.8 6.4-6.4 6.8 3.2c1.5-1 3.2-1.8 5-2.4L27.5 4zm4.5 21a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z" transform="scale(.9) translate(3,1)"/>
+    </svg>
+  </div>
+
+  <svg viewBox="0 0 700 420">
+    <defs>
+      <linearGradient id="tempGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#3b82f6"/><stop offset="45%" stop-color="#38b04a"/><stop offset="75%" stop-color="#eab308"/><stop offset="100%" stop-color="#dc2626"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Первичное кольцо (Котёл <-> Гидрострелка/Коллектор) -->
+    <circle cx="215" cy="175" r="4" fill="#dc2626"/>
+    <polyline points="215,175 265,175 265,175 288,175" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="3"/>
+    <polygon points="288,175 279,170 279,180" fill="#dc2626"/>
+
+    <polyline points="288,215 265,215 265,215 220,215" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3"/>
+    <polygon points="215,215 224,210 224,220" fill="#3b82f6"/>
+    <text x="252" y="165" class="sub" fill="#dc2626">ПОДАЧА</text>
+    <text x="252" y="230" class="sub" fill="#3b82f6">ОБРАТКА</text>
+
+    <!-- Вторичное кольцо 1: Коллектор радиаторов (верх-право) -->
+    <circle cx="412" cy="175" r="4" fill="#dc2626"/>
+    <polyline points="412,175 445,175 445,82 490,82" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="3"/>
+    <polygon points="495,82 486,77 486,87" fill="#dc2626"/>
+    <!-- Насос радиаторов -->
+    <circle cx="445" cy="128" r="11" fill="#fff" stroke="#1a1a1a" stroke-width="2.2"/>
+    <polygon points="445,119 439,131 451,131" fill="#1a1a1a"/>
+
+    <!-- Вторичное кольцо 2: Теплый пол со смесителем (низ-право) -->
+    <circle cx="412" cy="215" r="4" fill="#eab308"/>
+    <polyline points="412,215 445,215 445,315 490,315" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="3"/>
+    <polygon points="495,315 486,310 486,320" fill="#eab308"/>
+    <!-- 3-ходовой смесительный клапан (галстук-бабочка) -->
+    <g transform="translate(445,255)">
+      <polygon points="-9,-7 9,7 9,-7 -9,7" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+      <polygon points="-7,9 7,9 0,0" fill="#1a1a1a"/>
+      <line x1="0" y1="9" x2="0" y2="20" stroke="#3b82f6" stroke-width="2" stroke-dasharray="2"/>
+    </g>
+    <!-- Насос теплого пола -->
+    <circle cx="445" cy="292" r="11" fill="#fff" stroke="#1a1a1a" stroke-width="2.2"/>
+    <polygon points="445,301 439,289 451,289" fill="#1a1a1a"/>
+
+    <!-- Центр: Гидрострелка / Первичный коллектор -->
+    <circle cx="350" cy="195" r="64" fill="#fff" stroke="#e2ece6" stroke-width="6"/>
+    <circle cx="350" cy="195" r="61" fill="none" stroke="#328a56" stroke-width="3"/>
+    <text x="350" y="192" fill="#328a56" font-size="28" font-weight="700" text-anchor="middle">ON</text>
+    <text x="350" y="214" fill="#1a1a1a" font-size="11" font-weight="700" text-anchor="middle">КОЛЛЕКТОР</text>
+
+    <!-- Контейнеры узлов -->
+    <g id="n-boiler" transform="translate(120,195)"></g>
+    <g id="n-rad" transform="translate(580,95)"></g>
+    <g id="n-floor" transform="translate(580,315)"></g>
+  </svg>
+</div>
+
+<script>
+  const arc = (r, a1, a2) => {
+    const rad = d => d * Math.PI / 180;
+    const x1 = r * Math.cos(rad(a1)), y1 = r * Math.sin(rad(a1));
+    const x2 = r * Math.cos(rad(a2)), y2 = r * Math.sin(rad(a2));
+    return `M ${x1} ${y1} A ${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2} ${y2}`;
+  };
+
+  const icons = {
+    // Котёл с пламенем и дымоходом
+    boiler: `<g transform="translate(-26,-42)">
+      <rect x="20" y="-6" width="12" height="10" fill="#1a1a1a"/>
+      <rect x="6" y="4" width="40" height="50" rx="4" fill="none" stroke="#1a1a1a" stroke-width="3"/>
+      <line x1="6" y1="16" x2="46" y2="16" stroke="#1a1a1a" stroke-width="2"/>
+      <circle cx="15" cy="10" r="2" fill="#1a1a1a"/><circle cx="23" cy="10" r="2" fill="#1a1a1a"/>
+      <path d="M26 23c4 6 8 9 8 15a8 8 0 0 1-16 0c0-4 3-7 5-10 0 3 2 4 3 4 0-3 0-6 0-9z" fill="#1a1a1a"/>
+    </g>`,
+    // Коллектор + Радиатор
+    rad: `<g transform="translate(-34,-38)">
+      <rect x="4" y="0" width="60" height="6" rx="2" fill="#1a1a1a"/>
+      <rect x="10" y="12" width="48" height="36" rx="3" fill="none" stroke="#1a1a1a" stroke-width="2.8"/>
+      <path d="M20 12v36M30 12v36M40 12v36M50 12v36" stroke="#1a1a1a" stroke-width="2.5"/>
+    </g>`,
+    // Коллектор + Змеевик теплого пола
+    floor: `<g transform="translate(-34,-38)">
+      <rect x="4" y="0" width="60" height="6" rx="2" fill="#1a1a1a"/>
+      <path d="M10 14h48v8H14v8h44v8H14v8h48" fill="none" stroke="#1a1a1a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>`
+  };
+
+  function renderNode(id, val, max, icon, label) {
+    const pct = Math.min(val / max, 1);
+    const endAngle = 155 + 230 * pct;
+    document.getElementById(id).innerHTML = `
+      <path d="${arc(74, 155, 385)}" fill="none" stroke="#1a1a1a" stroke-width="15" stroke-linecap="round"/>
+      <path d="${arc(74, 155, endAngle)}" fill="none" stroke="url(#tempGrad)" stroke-width="15" stroke-linecap="round"/>
+      ${icon}
+      <text x="-68" y="52" class="num">0</text><text x="68" y="52" class="num">${max}°</text>
+      <text x="0" y="52" class="val">${val.toFixed(1)}°C</text>
+      <text x="0" y="70" class="unit">${label}</text>`;
+  }
+
+  renderNode('n-boiler', 72.0, 90, icons.boiler, 'КОТЁЛ (1-Й КОНТУР)');
+  renderNode('n-rad', 65.0, 90, icons.rad, 'РАДИАТОРЫ');
+  renderNode('n-floor', 38.5, 90, icons.floor, 'ТЁПЛЫЙ ПОЛ + СМЕС.');
+</script>
+</body>
+</html>
