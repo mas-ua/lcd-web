@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мониторинг инвертора Deye</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --green: #2e8b57;
+      --orange: #d97706;
+      --red: #dc2626;
+      --border: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .dashboard {
+      background: var(--card-bg);
+      border: 4px solid var(--border);
+      border-radius: 28px;
+      width: 100%;
+      max-width: 720px;
+      padding: 24px 32px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+
+    /* Верхняя панель */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-main);
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border: 2.5px solid var(--text-main);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.2rem;
+    }
+
+    .settings-btn {
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: transform 0.2s;
+    }
+    .settings-btn:hover { transform: rotate(45deg); }
+
+    /* Сетка показателей */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: auto auto;
+      gap: 24px 16px;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Карточка узла (Шкала + Иконка + Цифры) */
+    .node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .gauge-wrapper {
+      position: relative;
+      width: 160px;
+      height: 110px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .gauge-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .icon-box {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+      z-index: 2;
+    }
+
+    .battery-pct {
+      position: absolute;
+      top: 28px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--green);
+    }
+
+    .scale-labels {
+      width: 150px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: -4px;
+    }
+
+    .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-top: -14px;
+    }
+
+    .unit {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+
+    /* Центральный статус ON */
+    .center-hub {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 12px;
+    }
+
+    .status-circle {
+      width: 96px;
+      height: 96px;
+      border: 4px solid var(--green);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--green);
+      background: #fff;
+      box-shadow: 0 0 0 8px rgba(46, 139, 87, 0.08);
+    }
+
+    /* Анимация потоков (линии) */
+    .flow-line {
+      font-size: 0.85rem;
+      color: var(--green);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .center-hub {
+        grid-column: 1;
+        grid-row: 3;
+        margin: 10px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard">
+  <!-- Шапка -->
+  <div class="header">
+    <div class="logo-badge">T</div>
+    <div id="clock">11/23/2026 19:09:27</div>
+    <div>Пн</div>
+    <button class="settings-btn" title="Настройки">⚙</button>
+  </div>
+
+  <!-- Основная схема -->
+  <div class="grid">
+    
+    <!-- 1. Солнечные панели -->
+    <div class="node">
+      <div class="gauge-wrapper">
+        <svg class="gauge-svg" viewBox="0 0 160 110">
+          <path d="M 20 95 A 60 60 0 1 1 140 95" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+        </svg>
+        <div class="icon-box">☀️</div>
+      </div>
+      <div class="scale-labels"><span>0</span><span>8.0</span></div>
+      <div class="value" id="pv-val">0.00</div>
+      <div class="unit">KW • СОЛНЦЕ</div>
+    </div>
+
+    <!-- Центр: Статус -->
+    <div class="center-hub">
+      <div class="status-circle" id="system-status">ON</div>
+    </div>
+
+    <!-- 2. Городская сеть -->
+    <div class="node">
+      <div class="gauge-wrapper">
+        <svg class="gauge-svg" viewBox="0 0 160 110">
+          <defs>
+            <linearGradient id="gridGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#22c55e"/>
+              <stop offset="65%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#dc2626"/>
+            </linearGradient>
+          </defs>
+          <path d="M 20 95 A 60 60 0 1 1 140 95" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+          <!-- Заполнение ~96% (7.72 из 8.0) -->
+          <path d="M 20 95 A 60 60 0 1 1 138 86" fill="none" stroke="url(#gridGrad)" stroke-width="14" stroke-linecap="round"/>
+        </svg>
+        <div class="icon-box">🗼</div>
+      </div>
+      <div class="scale-labels"><span>0</span><span>8.0</span></div>
+      <div class="value" id="grid-val">7.72</div>
+      <div class="unit">KW • СЕТЬ (ВХОД)</div>
+    </div>
+
+    <!-- 3. Аккумулятор -->
+    <div class="node">
+      <div class="gauge-wrapper">
+        <svg class="gauge-svg" viewBox="0 0 160 110">
+          <path d="M 20 95 A 60 60 0 1 1 140 95" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+          <!-- Заполнение ~64% (5.13 из 8.0) -->
+          <path d="M 20 95 A 60 60 0 0 1 108 38" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round"/>
+        </svg>
+        <div class="battery-pct" id="bat-soc">51%</div>
+        <div class="icon-box">🔋</div>
+      </div>
+      <div class="scale-labels"><span>0</span><span>8.0</span></div>
+      <div class="value" id="bat-val">-5.13</div>
+      <div class="unit">KW • АКБ (ЗАРЯД)</div>
+    </div>
+
+    <!-- 4. Нагрузка дома -->
+    <div class="node">
+      <div class="gauge-wrapper">
+        <svg class="gauge-svg" viewBox="0 0 160 110">
+          <defs>
+            <linearGradient id="loadGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <path d="M 20 95 A 60 60 0 1 1 140 95" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+          <!-- Заполнение ~67% (5.37 из 8.0) -->
+          <path d="M 20 95 A 60 60 0 0 1 112 42" fill="none" stroke="url(#loadGrad)" stroke-width="14" stroke-linecap="round"/>
+        </svg>
+        <div class="icon-box">🏠</div>
+      </div>
+      <div class="scale-labels"><span>0</span><span>8.0</span></div>
+      <div class="value" id="load-val">-5.37</div>
+      <div class="unit">KW • ДОМ</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Пример функции для обновления данных в реальном времени через API/WebSocket
+  function updateTelemetry(data) {
+    document.getElementById('pv-val').textContent = data.pv.toFixed(2);
+    document.getElementById('grid-val').textContent = data.grid.toFixed(2);
+    document.getElementById('bat-soc').textContent = data.soc + '%';
+    document.getElementById('bat-val').textContent = data.bat.toFixed(2);
+    document.getElementById('load-val').textContent = data.load.toFixed(2);
+  }
+</script>
+
+</body>
+</html>
